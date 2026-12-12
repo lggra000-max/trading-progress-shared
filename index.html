@@ -1,3 +1,653 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>戦略検証 進捗シート</title><link rel="stylesheet" href="style.css"></head>
-<body><main><h1>戦略検証 進捗シート</h1><p id="notice" role="status">読み込み中…</p><p id="dates"></p><div id="counts"></div><nav id="tabs" aria-label="表示切替"></nav><div id="searchbox" hidden><label>カードを検索 <input id="search" type="search"></label><label>分類 <select id="category"><option value="">すべて</option></select></label></div><section id="content"></section><button id="more" hidden>さらに表示</button><footer><p>159はカード数です。独立戦略数・全43工程の完了数とは異なります。旧記録のactive表記は再開許可を意味しません。</p><details><summary>表示データと更新履歴</summary><div id="metadata"></div></details></footer></main><script src="app.js" defer></script></body></html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#102d35">
+  <title>戦略検証 進捗シート</title>
+  <meta name="description" content="戦略案の検証状況を確認する進捗シート">
+  <style data-sheet-app-style>
+    :root{font-family:system-ui,-apple-system,"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;color:#142b31;background:#f4f7f5}
+    *{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}
+    .shell{max-width:1180px;margin:auto;padding:0 22px 70px}
+    header{background:#fff;color:#142b31;border-bottom:1px solid #e0e8e3}.header-inner{max-width:1180px;margin:auto;padding:12px 22px}
+    .updated-date{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--muted,#627078)}
+    .small-class-label{font-size:.85em;font-weight:500;color:inherit;margin-right:.35em;overflow-wrap:anywhere}
+    .classification-detail{font-size:13px;line-height:1.6;margin:0 0 10px;color:inherit}
+    h1{font-size:clamp(20px,2.5vw,24px);line-height:1.3;letter-spacing:-.025em;margin:0}
+    .metrics{margin:8px 0 0;border-top:1px solid #d5e1da}
+    .metric{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;padding:4px 2px;border-bottom:1px solid #d5e1da}
+    .metric dt{font-size:15px;line-height:1.35;font-weight:650;color:#344e48;min-width:0}.metric dd{font-size:18px;line-height:1.35;font-weight:750;margin:0;text-align:right;font-variant-numeric:tabular-nums;flex:none}
+    .metric.pass dd{color:#08734d}
+    .section-head{margin:8px 0 10px}
+    h2{font-size:23px;letter-spacing:-.025em;margin:0}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:15px}
+    .tabs{display:flex;flex-wrap:nowrap;gap:3px;background:#e6ede9;border-radius:11px;padding:4px;max-width:100%;overflow-x:auto}
+    .tabs button{flex:none}
+    .scope-heading{font-size:15px;line-height:1.5;margin:7px 0 3px;color:#344e48}
+    .scope-note{font-size:14px;line-height:1.55;margin:5px 0;color:#526862;overflow-wrap:anywhere}
+    .metric-open{border:0;padding:0;background:transparent;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px}
+    .current-progress{border-top:1px solid #d5e1da;border-bottom:1px solid #d5e1da;padding:7px 2px;margin:9px 0 8px}
+    .current-progress h2{font-size:16px;line-height:1.5;letter-spacing:0}
+    .current-progress ul{margin:4px 0;padding-left:20px;font-size:14px;line-height:1.55}
+    .current-progress li+li{margin-top:3px}
+    .filter-note{font-size:14px;line-height:1.55;margin:0 0 10px;color:#526862}
+    .filter-note[hidden]{display:none}
+    #cards[hidden]{display:none}
+    .current-next-action{padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid #e5ebe7}.current-next-action #current-next-text{margin:4px 0 0;color:#244d44;font-weight:600;overflow-wrap:anywhere}
+    #previous-panel{margin-top:22px}
+    .plan-row-status{display:block;width:fit-content;margin-top:4px;padding:2px 6px;border-radius:5px;background:#edf1ef;color:#476359;font-size:12px;font-weight:650;line-height:1.5}
+    #next-intro,#history-intro,.filter-note,.history-source-note,footer{display:none}
+    .next-panel{border:1px solid #dce5e0;border-radius:13px;background:#fff;padding:19px 20px;line-height:1.65}
+    .next-panel[hidden]{display:none}.next-panel h3{font-size:18px;margin:0 0 6px;color:#183e37}
+    .next-panel p{margin:5px 0 12px;color:#456159}.next-panel ol{margin:12px 0;padding-left:25px}
+    .next-panel li{padding:9px 0 11px 4px;border-bottom:1px solid #e5ebe7}.next-panel li:last-child{border:0}
+    .next-panel strong{display:block;color:#173d35}.next-panel small{display:block;color:#526862;font-size:13px}
+    .next-card{border:0;background:transparent;padding:0;text-align:left;color:#12624e;text-decoration:underline;text-underline-offset:3px;font-size:inherit;font-weight:inherit}
+    .next-status{display:inline-block;border-radius:6px;background:#fff0d9;color:#825820;font-size:12px;font-weight:750;padding:2px 7px;margin-left:6px}
+    .next-panel a{color:#12624e;overflow-wrap:anywhere}
+    .compact-list{border:1px solid #dce5e0;border-radius:12px;overflow:hidden;background:#fff}
+    .compact-list .compact-item+.compact-item{border-top:1px solid #e5ebe7}
+    .compact-list .compact-heading{position:relative;display:flex;align-items:center;gap:9px;min-height:50px;padding:10px 44px 10px 14px;color:#173d35;cursor:pointer;list-style:none}
+    .compact-list .compact-heading::-webkit-details-marker{display:none}
+    .compact-list .compact-heading::after{content:'＋';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#60766f;font-size:18px;font-weight:500}
+    .compact-list .compact-item[open]>.compact-heading::after{content:'−'}
+    .compact-list .compact-heading:hover,.compact-list .compact-heading:focus-visible{background:#f1f7f3;outline:none}
+    .compact-list .compact-title{margin:0;font-size:15px;line-height:1.55;font-weight:730}
+    .compact-list .item-body{padding:0 14px 15px 48px;font-size:15px;line-height:1.7;color:#456159}
+    .compact-list .item-body p{margin:0 0 6px}
+    .compact-list .item-body p:last-child{margin-bottom:0}
+    .compact-list .detail-sections{margin:0;display:grid;gap:10px}
+    .compact-list .detail-sections div{min-width:0}
+    .compact-list .detail-sections dt{font-weight:740;color:#274f47}
+    .compact-list .detail-sections dd{margin:1px 0 0;overflow-wrap:anywhere}
+    .compact-list .rank{color:#60766f;font-size:12px;flex:none;min-width:25px}
+    .compact-list a{color:#12624e}
+    .tabs button{border:0;border-radius:8px;background:transparent;padding:9px 7px;min-height:42px;white-space:nowrap;color:#3d605b;font-weight:700;font-size:13px}
+    .tabs button[aria-pressed=true]{background:#fff;color:#113b35;box-shadow:0 1px 4px #163d3520}
+    .grid{display:grid;grid-template-columns:1fr;gap:0;border:1px solid #dce5e0;border-radius:13px;background:#fff;overflow:hidden}
+    .grid[hidden]{display:none}
+    .grid.category-view{display:block;border:0;background:transparent;overflow:visible}
+    .category-section{margin:0 0 9px;border:1px solid #dce5e0;border-radius:13px;background:#fff;overflow:hidden}
+    .category-section summary{display:flex;align-items:center;gap:10px;padding:15px 42px 15px 16px;min-height:60px;cursor:pointer;list-style:none;position:relative;color:#254a44;font-size:17px;font-weight:750}
+    .category-section summary::-webkit-details-marker{display:none}
+    .category-section summary:hover,.category-section summary:focus-visible,.category-section[open] summary{background:#f1f7f3}
+    .category-section summary::after{content:'⌄';font-size:20px;color:#526862;position:absolute;right:16px;top:16px}
+    .category-section[open] summary::after{transform:rotate(180deg)}
+    .category-name{flex:1;min-width:0}
+    .category-count{color:#60766f;font-size:13px;font-weight:600;white-space:nowrap}
+    .category-list{display:grid;border-top:1px solid #dce5e0;background:#fff}
+    .card{border:0;border-bottom:1px solid #e5ebe7;background:#fff;text-align:left;padding:16px 18px;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .card:last-child{border-bottom:0}
+    .card:hover,.card:focus-visible{border-color:#168668;box-shadow:0 7px 20px #163d3518;transform:translateY(-1px)}
+    .card-title{font-size:16px;line-height:1.5;font-weight:760;color:#133339}
+    .card-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:0;flex:none}
+    .grid > :last-child{border-bottom:0}
+    .family{border-bottom:1px solid #e5ebe7}
+    .family summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;list-style:none;cursor:pointer;padding:16px 38px 16px 18px;min-height:76px;color:#133339;font-size:16px;line-height:1.5;font-weight:760;position:relative}
+    .family summary::-webkit-details-marker{display:none}
+    .family summary:hover,.family summary:focus-visible,.family[open] summary{background:#f1f7f3}
+    .family summary::after{content:'⌄';font-size:20px;color:#526862;position:absolute;right:14px;top:20px}
+    .family[open] summary::after{transform:rotate(180deg)}
+    .family-children{background:#f9fbf9;padding-left:15px;border-top:1px solid #e5ebe7}
+    .family-children .card{width:100%;min-height:60px;padding:11px 18px;background:transparent}
+    .family-children .card-title{font-size:15px}
+    .pill{font-size:11px;font-weight:750;border-radius:99px;padding:4px 8px;background:#edf1ee;color:#526862}
+    .pill.good{background:#dcf2e7;color:#0d6a49}.pill.hold{background:#fff0d9;color:#8a5922}
+    .verdicts{display:flex;gap:5px;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end}
+    .verdict{font-size:12px;line-height:1.2;font-weight:750;border-radius:6px;padding:5px 7px;white-space:nowrap;background:#e8eeeb;color:#49645d}
+    .verdict.pass{background:#d5f0e1;color:#086844}.verdict.fail{background:#fce8e4;color:#aa4437}.verdict.shelved,.verdict.closed{background:#fff0d9;color:#825820}
+    .verdict.stopped,.verdict.mixed{background:#fff0d9;color:#825820}
+    .verdict.invalid{background:#fce8e4;color:#aa4437}
+    .verdict.merged,.verdict.outside{background:#e8eeeb;color:#49645d}
+    .family summary .family-name{min-width:0;flex:1 1 190px}
+    .empty{padding:44px 16px;text-align:center;border:1px dashed #b8c9c1;border-radius:14px;color:#5b746e}
+    dialog{border:0;padding:0;border-radius:17px;box-shadow:0 18px 65px #0b20245c;width:min(690px,calc(100% - 24px));max-height:min(86vh,850px);color:#17343a}
+    dialog::backdrop{background:#071d22a8}
+    .dialog-body{padding:25px;overflow:auto;max-height:86vh}
+    .dialog-top{display:flex;justify-content:space-between;align-items:start;gap:10px}
+    .dialog-top h2{font-size:23px;line-height:1.45}.close{background:#edf3f0;border:0;border-radius:9px;width:44px;height:44px;color:#254a44;flex:none}
+    .detail-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+    .detail-label{font-size:12px;font-weight:800;color:#59756e;margin:23px 0 7px}
+    .detail-text{white-space:pre-line;overflow-wrap:anywhere;line-height:1.75;font-size:14px;margin:0}
+    .detail-basis{font-size:12px;color:#60766f;margin:7px 0 0}
+    .record{margin-top:24px;border-top:1px solid #dce5e0;padding-top:15px}
+    .record-heading{font-size:14px;font-weight:700;color:#36635b}
+    .record .detail-label{margin-top:17px}
+    .version-panel{margin-top:18px;padding:13px 15px;border-radius:10px;background:#f1f7f3}
+    .version-panel h3{font-size:14px;margin:0 0 8px;color:#36635b}
+    .version-panel ul{margin:0;padding-left:20px;font-size:14px;line-height:1.65}
+    .version-panel li+li{margin-top:6px}
+    footer{color:#718781;font-size:12px;line-height:1.6;margin-top:34px}
+    .more{display:block;width:100%;margin-top:14px;padding:14px;background:#fff;border:1px solid #b8d0c1;border-radius:10px;color:#12624e;font-size:15px;font-weight:750}.more[hidden]{display:none}
+    @media(max-width:700px){.shell{padding:10px 15px 55px}.header-inner{padding:10px 15px}.metrics{margin-top:0}.toolbar{display:block}.tabs{margin-top:9px}.tabs button{font-size:13px;padding:8px 6px;min-height:44px}.card{min-height:72px;padding:14px}.family summary{min-height:72px;padding:14px 34px 14px 14px}.family-children .card{min-height:58px;padding:11px 14px}.card-meta{display:none}.dialog-body{padding:19px}.detail-text{font-size:15px}.verdict{font-size:11px;padding:4px 6px}}
+
+    .metrics{display:flex;flex-wrap:wrap;gap:5px 20px;padding:8px 0;border-bottom:1px solid #d5e1da}
+    .metric{border:0;padding:0;gap:9px;justify-content:flex-start}
+    .metric dt{font-size:15px}.metric dd{font-size:18px}
+    .tabs{overflow:visible;flex-wrap:wrap;gap:4px;background:transparent;padding:0}
+    .tabs button{font-size:15px;padding:8px 11px;min-height:42px;background:#e6ede9}
+    .tabs button[aria-pressed=true]{background:#244d44;color:#fff;box-shadow:none}
+    .toolbar{margin-bottom:10px}.scope-heading{margin-top:8px}
+    .card,.family summary{min-height:54px;padding:12px 38px 12px 15px;gap:10px}
+    .card{padding-right:15px}.family summary::after{top:14px}
+    .family-children .card{min-height:50px;padding:11px 15px}
+    .card-title,.family summary .family-name,.family-children .card-title{font-size:16px}
+    .family summary .family-name{flex-basis:300px}
+    .card:hover,.card:focus-visible{transform:none;box-shadow:none;background:#f1f7f3}
+    .detail-text{font-size:16px;line-height:1.7}.detail-label{font-size:14px;margin-top:20px}
+    .detail-basis{font-size:14px;overflow-wrap:anywhere}.detail-meta .pill{font-size:13px}
+    .record-heading{font-size:16px}.history{border-top:1px solid #dce5e0;margin-top:16px;padding-top:12px}
+    .history summary{font-size:15px;color:#36635b;cursor:pointer}.history p{margin-top:12px}
+    .record{margin-top:20px}.verdict{font-size:12px}.filter-note{font-size:14px}
+    footer{margin-top:18px;font-size:13px}.category-section summary{min-height:54px;padding-top:12px;padding-bottom:12px}
+    @media(max-width:700px){
+      .shell{padding:0 15px 30px}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;padding:8px 0}
+      .metric{justify-content:space-between;align-items:baseline;gap:5px}.metric dt{font-size:15px;line-height:1.4}.metric dd{font-size:18px}
+      .tabs{margin-top:0;overflow:visible}.tabs button{font-size:15px;padding:8px 10px;min-height:42px}
+      .card,.family summary{min-height:58px;padding-top:12px;padding-bottom:12px}.card{flex-wrap:wrap;gap:6px}
+      .card-title{flex:1 1 210px}.verdicts{justify-content:flex-start}.family summary .family-name{flex-basis:240px}
+      .verdict{font-size:12px}.dialog-top h2{font-size:22px}.detail-text{font-size:16px}.detail-label{font-size:14px}
+      .family-children{padding-left:9px}.category-section summary{font-size:16px}.section-head h2{font-size:22px}
+      .compact-list .compact-heading{min-height:54px;padding:11px 42px 11px 13px}.compact-list .compact-title{font-size:16px}
+      .compact-list .item-body{padding:0 13px 16px 47px;font-size:16px;line-height:1.7}
+    }
+  </style>
+</head>
+<body>
+  <header><div class="header-inner">
+    <h1>戦略検証 進捗シート</h1>
+    <p class="updated-date">最終確認：<time id="last-verified-at" datetime="2026-11-09T20:25:00+09:00">2026-11-09 20:25 JST</time><br>内容反映：<time id="updated-date" datetime="2026-11-09">2026-11-09</time></p>
+  </div></header>
+  <main class="shell">
+    <h2 class="scope-heading">カード単位の履歴集計</h2>
+    <dl class="metrics" aria-label="カード単位の履歴集計">
+      <div class="metric"><dt>物理カード</dt><dd id="physical-total">159</dd></div>
+      <div class="metric pass"><dt>合格</dt><dd id="physical-passed">2</dd></div>
+      <div class="metric"><dt><button type="button" class="metric-open" id="open-failed">正式不合格</button></dt><dd id="physical-failed">24</dd></div>
+      <div class="metric"><dt>未確認・進行候補</dt><dd id="physical-unconfirmed">103</dd></div>
+      <div class="metric"><dt><button type="button" class="metric-open" id="open-historical">その他の終了等</button></dt><dd id="physical-closed">30</dd></div>
+      <div class="metric"><dt>外部資料 未対応ID</dt><dd id="external-adjudicated">0</dd></div>
+    </dl>
+    <div class="section-head"><h2>戦略案一覧</h2></div>
+    <div class="toolbar">
+      <div class="tabs" role="group" aria-label="戦略案の表示方法と判定で絞り込む">
+        <button type="button" data-filter="next" aria-pressed="true">次の作業予定</button>
+        <button type="button" data-filter="history" aria-pressed="false">作業履歴</button>
+        <button type="button" data-filter="all" aria-pressed="false">すべて</button>
+        <button type="button" data-filter="categories" aria-pressed="false">分類ごと</button>
+        <button type="button" data-filter="合格・運用候補" aria-pressed="false">合格</button>
+        <button type="button" data-filter="不合格" aria-pressed="false">不合格</button>
+        <button type="button" data-filter="未確認" aria-pressed="false">未確認</button>
+        <button type="button" data-filter="closed" aria-pressed="false">その他の終了等</button>
+      </div>
+    </div>
+    <p id="category-order-note" class="scope-note" hidden>着手しやすさの目安。各案は開始前確認後に検証。合格しやすさ・利益の順位ではありません。開始前除外済みの版は再開しません。</p>
+    <p id="filter-note" class="filter-note" hidden>その他の終了等30件：合否前停止13・技術無効2・統合6・対象外2・版混在7。正式不合格24件は含みません。</p>
+    <section id="next-panel" class="next-panel" aria-label="次の作業予定">
+      <h3 id="next-list-heading">次の作業予定</h3>
+      <p id="next-intro">保存された最新の次順を読み込み中…</p>
+      <div id="next-list" class="compact-list"></div>
+    </section>
+    <section id="history-panel" class="next-panel" aria-label="作業履歴" hidden>
+      <h3>最近の作業履歴</h3>
+      <p id="history-intro"></p>
+      <div id="history-list" class="compact-list"></div>
+      <section id="previous-panel"><h3>前回の計画と結果</h3><div id="previous-list" class="compact-list"></div></section>
+      <p class="history-source-note">出典：Codex側正本の確定差分（2026-11-04時点）。</p>
+    </section>
+    <div id="cards" class="grid" aria-live="polite" hidden></div>
+    <button id="more" class="more" type="button" hidden>さらに表示</button>
+    <footer>検証記録159件は物理カード数です。管理上の独立親118件とは別の数です。合否と停止・統合などの状態は区別しています。</footer>
+  </main>
+  <dialog id="detail"><div class="dialog-body">
+    <div class="dialog-top"><h2 id="detail-title"></h2><button class="close" id="close" type="button" aria-label="閉じる">✕</button></div>
+    <div class="detail-meta"><span id="detail-group" class="pill"></span><span id="detail-judgment" class="pill"></span></div>
+    <p id="detail-data-limit" class="detail-text" hidden>検討済み／旧版LOCAL_HOLD。現行データでは必要な取引・板・約定/非約定を確認できず、正式損益・合否は未判定。永久に不可能と確定した意味ではありません。</p>
+    <p id="detail-taxonomy" class="detail-text" hidden></p>
+    <section id="aux-reference-detail" hidden>
+      <div class="detail-label">補助候補（旧仮・参考再掲）／証拠不足・判定保留／集計外</div>
+      <p class="detail-text">54銘柄限定の旧凍結帳簿値：親比CAGR差 +2.567980ポイント/年、615往復、絶対CAGR −0.326105%/年。執行不能な同日再entryの重複行が候補5行・対照10行あり、正しい費用後改善と条件作用取引数は未確定です。旧差と615往復は執行不能行を含むため、現在の共通整理基準でも補助候補の認定根拠には使いません。現在は証拠不足・判定保留です。</p>
+      <p class="detail-text">正式判定は以前の NOT_SUPPORTED／不合格のままです。採用・収益化・正式昇格を意味しません。不合格24件の中に残し、その他30件への移動・二重計上はしない、集計外の参考再掲です。</p>
+    </section>
+    <section id="version-panel" class="version-panel" hidden><h3>版ごとの状態（カード全体の終了とは別）</h3><ul id="version-list"></ul></section>
+    <div class="detail-label">この案の狙い</div><p class="detail-text" id="detail-goal"></p>
+    <div class="detail-label">候補にする理由・理論上の優位性</div><p class="detail-text" id="detail-edge"></p>
+    <p class="detail-basis" id="detail-basis"></p>
+    <section class="record" aria-labelledby="record-heading"><div class="record-heading" id="record-heading">検証記録と次の作業</div>
+      <div class="detail-label">記録上の状態</div><p class="detail-text" id="detail-status"></p>
+      <div class="detail-label">理由・次の作業</div><p class="detail-text" id="detail-note"></p><details id="record-history" class="history" hidden><summary>以前の記録</summary><p id="historical-text" class="detail-text"></p></details>
+    </section>
+  </div></dialog>
+  <script src="app.js"></script>
+  <script data-sheet-app>
+    const sheetAutoUpdateState={checks:0,lastResult:'idle',lastCheckedAt:null,checking:false};
+    const sheetReloadParameter='_sheet_reload';
+    const sheetCheckParameter='_sheet_check';
+    const sheetReturnKey='sheet:auto-return';
+    function sheetSourceSignature(doc){
+      const style=doc.querySelector('style[data-sheet-app-style]')?.textContent||'';
+      const script=doc.querySelector('script[data-sheet-app]')?.textContent||'';
+      const main=doc.querySelector('main')?.innerHTML||'';
+      return style+'\n'+script+'\n'+main;
+    }
+    const loadedSheetSource=sheetSourceSignature(document);
+    function restoreSheetReadingPosition(){
+      let saved=null;
+      try{saved=JSON.parse(sessionStorage.getItem(sheetReturnKey)||'null')}catch{}
+      sessionStorage.removeItem(sheetReturnKey);
+      if(!saved||Date.now()>saved.expires)return;
+      window.addEventListener('load',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(saved.filter){
+          const button=[...document.querySelectorAll('.tabs button[data-filter]')].find(item=>item.dataset.filter===saved.filter);
+          if(button)button.click();
+        }
+        scrollTo({top:Number(saved.scrollY)||0,left:0,behavior:'auto'});
+      })));
+    }
+    function cleanSheetReloadParameter(){
+      const url=new URL(location.href);
+      if(!url.searchParams.has(sheetReloadParameter))return;
+      url.searchParams.delete(sheetReloadParameter);
+      history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+    }
+    async function checkForUpdatedSheet(reloadWhenChanged){
+      if(sheetAutoUpdateState.checking)return {changed:false,reason:'already_checking'};
+      sheetAutoUpdateState.checking=true;sheetAutoUpdateState.checks+=1;
+      document.documentElement.dataset.sheetAutoUpdate='checking';
+      try{
+        const checkUrl=new URL(location.href);
+        checkUrl.searchParams.delete(sheetReloadParameter);
+        checkUrl.searchParams.set(sheetCheckParameter,String(Date.now()));
+        const response=await fetch(checkUrl,{cache:'no-store',credentials:'same-origin',headers:{Accept:'text/html','Cache-Control':'no-cache'}});
+        if(!response.ok)throw new Error('latest_page_'+response.status);
+        const latestDocument=new DOMParser().parseFromString(await response.text(),'text/html');
+        const latestSource=sheetSourceSignature(latestDocument);
+        if(!latestSource)throw new Error('latest_page_signature_missing');
+        const changed=latestSource!==loadedSheetSource;
+        sheetAutoUpdateState.lastCheckedAt=new Date().toISOString();
+        sheetAutoUpdateState.lastResult=changed?'changed':'unchanged';
+        document.documentElement.dataset.sheetAutoUpdate=sheetAutoUpdateState.lastResult;
+        if(changed&&reloadWhenChanged){
+          const activeFilter=document.querySelector('.tabs button[aria-pressed="true"]')?.dataset.filter||'';
+          sessionStorage.setItem(sheetReturnKey,JSON.stringify({scrollY,filter:activeFilter,expires:Date.now()+120000}));
+          const target=new URL(location.href);
+          target.searchParams.delete(sheetCheckParameter);
+          target.searchParams.set(sheetReloadParameter,String(Date.now()));
+          location.replace(target.href);
+        }
+        return {changed,reloading:changed&&reloadWhenChanged};
+      }catch(error){
+        sheetAutoUpdateState.lastCheckedAt=new Date().toISOString();
+        sheetAutoUpdateState.lastResult='error';
+        document.documentElement.dataset.sheetAutoUpdate='error';
+        return {changed:false,error:String(error?.message||error)};
+      }finally{sheetAutoUpdateState.checking=false}
+    }
+    restoreSheetReadingPosition();
+    cleanSheetReloadParameter();
+    let sheetWasHidden=false;
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){sheetWasHidden=true;return}
+      if(!sheetWasHidden)return;
+      sheetWasHidden=false;
+      setTimeout(()=>checkForUpdatedSheet(true),200);
+    });
+    document.documentElement.dataset.sheetAutoUpdate='ready';
+    document.addEventListener('sheet:auto-check',()=>checkForUpdatedSheet(false));
+    window.__sheetAutoUpdate={state:sheetAutoUpdateState,check:()=>checkForUpdatedSheet(false)};
+
+    const progressDisplayData={
+      fingerprint:'0f392ea54cec6a537f2459b7554603ce5ec836d432da5afb54288e816f9d902a',
+      next:{intro:"読込中…",items:[]},
+      history:{
+  "intro": "Codex側正本の確定差分です。1が最新で、下ほど古くなります。5件とも検証前に見送りで、正式不合格ではありません。正式条件・試行・市場結果は開設しておらず、物理カード159件に追加しません。",
+  "items": [
+    {
+      "rank": "1 最新",
+      "title": "ホテル変動賃料月次2法人版：検証前に見送り",
+      "details": [
+        {
+          "label": "見送った理由",
+          "text": "2法人の公式月次資料を照合。新しい期間に使える報告は最大2件で必要な数に足りず、既存案との独立性も確認できませんでした。次は非サイバー通信障害の公式発表を確認します。"
+        }
+      ]
+    },
+    {
+      "rank": "2",
+      "title": "景表法中央措置命令：検証前に見送り",
+      "details": [
+        {
+          "label": "見送った理由",
+          "text": "中央の公式措置命令を照合。新しい対象期間には必要な初回公表日がなく、独立性も未確認です。次はホテル月次資料を確認します。"
+        }
+      ]
+    },
+    {
+      "rank": "3",
+      "title": "国内同業大型→小型の情報遅行：検証前に見送り",
+      "details": [
+        {
+          "label": "見送った理由",
+          "text": "大型株から小型株への情報遅行を検討。新しい期間の独立した対象日は1日だけで、必要な検証数に足りません。既存案との独立性も未確認です。"
+        }
+      ]
+    },
+    {
+      "rank": "4",
+      "title": "希望退職実施完了：検証前に見送り",
+      "details": [
+        {
+          "label": "見送った理由",
+          "text": "保存済みの企業資料を照合。対象PDFは募集の段階で、退職実施完了の公表ではありません。新しい期間の対象シグナルが確認できませんでした。"
+        }
+      ]
+    },
+    {
+      "rank": "5",
+      "title": "NPB遅延勝利：検証前に見送り",
+      "details": [
+        {
+          "label": "見送った理由",
+          "text": "球団保有企業への影響を検討。未使用データであることを確認できず、開始前に見送りました。"
+        }
+      ]
+    }
+  ]
+}
+    };
+    const cards=document.querySelector('#cards'),dialog=document.querySelector('#detail');
+    let items=[],categories=[],closedGroups=[],closedStates=new Map(),versionStates={},filter='next',limit=15;
+    const $=id=>document.getElementById(id);
+    function setText(id,value){$(id).textContent=value}
+    // Display-only v3 aliases. Formal names and persisted taxonomy are never rewritten.
+    const smallLabels={
+  "形状突破": "形状突破",
+  "価格追随・状態反転": "価格追随・反転",
+  "業種モメンタム": "業種モメンタム",
+  "注文板偏り": "注文板偏り",
+  "株式の横断順位・集中管理": "株式順位・集中",
+  "業種別配分": "業種別配分",
+  "財務・割安の横断選別": "財務選別",
+  "option情報による株式選別": "オプション選別",
+  "マクロ・資産配分": "マクロ配分",
+  "建玉混雑の回避": "建玉混雑回避",
+  "低流動性プレミアム": "低流動性",
+  "売られ過ぎ・逆張り": "売られ過ぎ",
+  "相対価格・評価差の収束": "相対価格収束",
+  "極端上昇の回避": "極端上昇回避",
+  "暦月季節性": "暦月季節性",
+  "引け寄り時間帯": "引け寄り",
+  "国債月末の機関買い需要": "国債月末買い",
+  "国債入札の価格圧": "国債入札",
+  "指数採用の機械的買い": "指数採用",
+  "格下げ制約の機械的売り": "格下げ売り",
+  "政策・統計発表": "政策・統計",
+  "海外投資家の週次買越し追随": "海外週次フロー",
+  "市場間先行": "市場間先行",
+  "月初市場フロー": "月初フロー",
+  "取引所auction不均衡": "取引所不均衡",
+  "株債券60/40リバランス需給": "株債券リバランス",
+  "企業情報・財務変化": "企業情報・財務",
+  "買収成立リスク": "買収成立",
+  "株主優待の権利時計": "株主優待",
+  "新株・償還・交換の権利": "新株・償還権利",
+  "一次割当と初日売却": "一次割当",
+  "親子上場価値差": "親子価値差",
+  "税後価値の確定": "税後価値",
+  "option時間価値・満期": "時間価値・満期",
+  "災害・運賃保険料": "災害・運賃保険",
+  "変動率・相関価格差": "変動率・相関",
+  "保険put overlay": "保険プット",
+  "信用・債券相対価格": "信用・債券価格",
+  "同値変換・複製": "同値変換",
+  "板・取引所価格差と在庫": "板・取引所価格差",
+  "信用事故後の回収率差": "信用回収率差",
+  "電力・商品・気象spread": "商品・気象差",
+  "CDS指数対構成銘柄basis": "CDS指数・構成差",
+  "CDS指数tranche間価格差": "CDSトランシェ差",
+  "被覆金利差・basis": "被覆金利差",
+  "金利・先物carry": "金利・先物キャリー",
+  "配当先物価格差": "配当先物差",
+  "社債OAS割安": "社債OAS",
+  "暗号資産の方向・機械学習": "暗号方向・機械学習",
+  "funding・期限basis": "暗号資金調達差",
+  "予測市場の契約価格": "予測市場",
+  "DeFi清算・担保・利回り権": "DeFi清算・権利",
+  "ステーキング・制度報酬": "ステーキング"
+};
+    const crossWorkTitles=new Set(['過去検証の補助条件候補を棚卸し','戦略案の分類を見直す（大分類・小分類）','使えるデータと未使用期間の棚卸し','補助候補の仮基準を点検','候補ごとの開始前確認を共通化','保存Standard13系列の新family選定監査','JPX市場告知・措置源の全stage開始前判別']);
+    // Owner-specified legacy labels: exact titles only, never rank or substring matching.
+    const provisionalWorkCategories={
+      '消費者庁景表法措置命令の結果前源screen':'行政措置',
+      '自社工場火災issuer公式H1非short版：検証前に除外':'工場事故',
+      '制限値幅拡大の保存Standard入力screen':'値幅制度',
+      '通信サービス障害の公式発表を開始前に調査':'通信障害'
+    };
+    function rowClassification(item,kind){
+      const card=item.candidate?items.find(card=>itemId(card)===item.candidate):null;
+      const formal=(card||item).taxonomy?.small;
+      if(formal)return {label:smallLabels[formal]||formal,formal};
+      const category=item.category||provisionalWorkCategories[item.title];
+      if(category==='横断')return {label:category,formal:'横断（複数の小分類にまたがる作業）'};
+      if(category&&category!=='分類未定')return {label:category,formal:'未登録案の仮分類：'+category+'（調査対象の識別用。正式な53小分類への追加・カード分類変更ではありません）'};
+      if(crossWorkTitles.has(item.title)||(kind==='next'&&(/別family|体系的公式源|Standard-native.*候補/.test(item.title))))return {label:'横断',formal:'横断（複数の小分類にまたがる作業）'};
+      return {label:'分類未定',formal:'分類未定（保存済み小分類なし・確定できる根拠なし）'};
+    }
+    function classificationLabel(classification){const span=document.createElement('span');span.className='small-class-label';span.textContent='（'+classification.label+'）';span.title=classification.formal;return span;}
+    function renderProgressPanel(kind){
+      const data=progressDisplayData[kind];
+      if($(kind+'-intro'))setText(kind+'-intro',data.intro||'');
+      if(kind==='next')setText('next-list-heading','次の作業予定');
+      const list=$(kind+'-list');list.replaceChildren();
+      data.items.slice(0,kind==='history'?5:10).forEach((item,index)=>{
+        const row=document.createElement('details');row.className='compact-item';
+        const heading=document.createElement('summary');heading.className='compact-heading';
+        const rank=document.createElement('span');rank.className='rank';rank.textContent=item.rank||String(index+1);heading.append(rank);
+        const classification=rowClassification(item,kind);
+        const title=document.createElement('h4');title.className='compact-title';title.append(classificationLabel(classification),document.createTextNode(item.title));const status=kind==='previous'?data.statuses?.find(s=>s.rank===item.rank):kind==='next'?item.presentationStatus:null;if(status){const badge=document.createElement('span');badge.className='plan-row-status';badge.textContent=status.label;title.append(badge);}heading.append(title);
+        const body=document.createElement('div');body.className='item-body';
+        const classificationDetail=document.createElement('p');classificationDetail.className='classification-detail';classificationDetail.textContent=kind==='history'&&item.category==='前提調査'?'作業段階：前提調査（市場成績の検証前）':'小分類：'+classification.formal;body.append(classificationDetail);
+        if(status){const note=document.createElement('p');note.className='plan-status-note';note.textContent=status.note;body.append(note);}
+        if(item.details){
+          const sections=document.createElement('dl');sections.className='detail-sections';
+          item.details.forEach(section=>{
+            const group=document.createElement('div');
+            const label=document.createElement('dt');label.textContent=section.label;
+            const text=document.createElement('dd');text.textContent=section.text;
+            group.append(label,text);sections.append(group);
+          });
+          body.append(sections);
+        }
+        if(item.candidate){
+          const button=document.createElement('button');button.className='next-card';button.type='button';button.textContent='根拠・版履歴を見る（補足）';
+          button.addEventListener('click',()=>{const card=items.find(row=>itemId(row)===item.candidate);if(card)openItem(card)});
+          body.append(button);
+        }
+        row.append(heading,body);list.append(row);
+      });
+    }
+    renderProgressPanel('next');renderProgressPanel('history');
+    function ideaOrder(a,b){
+      const x=a.title.match(/^案(\d+)(?:-(\d+))?/),y=b.title.match(/^案(\d+)(?:-(\d+))?/);
+      return Number(x[1])-Number(y[1])||Number(x[2]||0)-Number(y[2]||0);
+    }
+    function itemId(item){return item.title.match(/^案\d+(?:-\d+)?/)[0]}
+    function displayState(item){return item.historicalGroup==='合格・運用候補'?'pass':item.historicalGroup==='見送り・終了'?closedStates.get(itemId(item)):'unchecked'}
+    function verdictLabel(type){return ({pass:'合格',fail:'正式不合格',stopped:'合否前停止',invalid:'技術無効',merged:'統合',outside:'対象外',mixed:'版別に確認',unchecked:'未確認'})[type]}
+    function judgment(item){const state=displayState(item);return ({pass:'戦略判定：合格',fail:'戦略判定：不合格',stopped:'合否未判定・作業停止',invalid:'判定無効',merged:'他案へ統合',outside:'現行対象外',mixed:'版ごとの状態を確認',unchecked:'戦略判定：未判定'})[state]}
+    function makeVerdict(type,count=0){const badge=document.createElement('span');badge.className='verdict '+type;badge.textContent=verdictLabel(type)+(count?' '+count:'');return badge}
+    function hasCurrentDataLimit(item){return itemId(item)==='案74'&&displayState(item)==='unchecked'&&item.status.includes('LOCAL_HOLD');}
+    function openItem(item,isReference=false){
+      $('detail-data-limit').hidden=!hasCurrentDataLimit(item);
+      $('aux-reference-detail').hidden=!isReference;
+      setText('detail-title',item.title);setText('detail-group','カード履歴の分類：'+(item.historicalGroup==='見送り・終了'?'既存の見送り・終了等':item.historicalGroup==='未確認'?'未確認・進行候補':item.historicalGroup));
+      $('detail-taxonomy').hidden=!item.taxonomy;if(item.taxonomy)setText('detail-taxonomy',item.taxonomy.large+' ／ '+item.taxonomy.small);
+      setText('detail-judgment',judgment(item));setText('detail-goal',item.goal);
+      const versions=versionStates[itemId(item)]||[];
+      $('version-panel').hidden=!versions.length;$('version-list').replaceChildren();
+      for(const [name,state] of versions){const row=document.createElement('li');const strong=document.createElement('strong');strong.textContent=name+'：';row.append(strong,document.createTextNode(state));$('version-list').append(row)}
+      setText('detail-edge',item.edge);setText('detail-basis',item.edgeSource);
+      const statusParts=item.status.split('【2026-10-23 13:00 JST確認・版別記録】');
+      const noteParts=item.note.split('【2026-10-23 13:00 JST確認・理由と次の作業】');
+      setText('detail-status',statusParts.length>1?statusParts.slice(1).join('【2026-10-23 13:00 JST確認・版別記録】').trim():item.status);
+      setText('detail-note',noteParts.length>1?noteParts.slice(1).join('【2026-10-23 13:00 JST確認・理由と次の作業】').trim():item.note);
+      $('record-history').hidden=statusParts.length<2&&noteParts.length<2;
+      $('record-history').open=false;
+      setText('historical-text',[statusParts.length>1?statusParts[0]:'',noteParts.length>1?noteParts[0]:''].filter(Boolean).join('\n\n'));
+      dialog.showModal();
+      dialog.querySelector('.dialog-body').scrollTop=0;
+    }
+    function makeCard(item,isRoot=false,isReference=false){
+      const card=document.createElement('button');card.type='button';card.className='card';
+      const title=document.createElement('span');title.className='card-title';title.append(classificationLabel(rowClassification(item,'card')),document.createTextNode(isRoot?'元の案の詳細':item.title));
+      const meta=document.createElement('span');meta.className='verdicts';const verdict=makeVerdict(displayState(item));if(hasCurrentDataLimit(item))verdict.textContent='現行データで検証不可';meta.append(verdict);card.append(title,meta);
+      if(isReference){card.dataset.reference='true';const reference=document.createElement('span');reference.className='verdict';reference.textContent='証拠不足・判定保留／集計外';meta.append(reference);}
+      card.addEventListener('click',()=>openItem(item,isReference));return card;
+    }
+    // Display-only guide: saved Standard covers mainly domestic daily stock/index inputs.
+    // These are input-effort bands, never eligibility, formal decisions or expected returns.
+    const categoryEffortOrder=['値動き・トレンド','反転・行き過ぎ','銘柄選択・資産配分','日付・時間帯','企業イベント・権利','発表・一時的な需給','金利・キャリー・利回り','価格差・相対価値','オプション・保険料','暗号資産・DeFi'];
+    const smallEffortOrder={
+      '値動き・トレンド':['価格追随・状態反転','形状突破','業種モメンタム','注文板偏り'],
+      '反転・行き過ぎ':['売られ過ぎ・逆張り','極端上昇の回避','相対価格・評価差の収束'],
+      '銘柄選択・資産配分':['株式の横断順位・集中管理','業種別配分','財務・割安の横断選別','建玉混雑の回避','マクロ・資産配分','低流動性プレミアム','option情報による株式選別'],
+      '日付・時間帯':['暦月季節性','引け寄り時間帯'],
+      '企業イベント・権利':['企業情報・財務変化','株主優待の権利時計','税後価値の確定','一次割当と初日売却','買収成立リスク','親子上場価値差','新株・償還・交換の権利'],
+      '発表・一時的な需給':['月初市場フロー','海外投資家の週次買越し追随','市場間先行','政策・統計発表','指数採用の機械的買い','株債券60/40リバランス需給','国債月末の機関買い需要','国債入札の価格圧','格下げ制約の機械的売り','取引所auction不均衡'],
+      '金利・キャリー・利回り':['金利・先物carry','配当先物価格差','社債OAS割安','被覆金利差・basis'],
+      '価格差・相対価値':['信用・債券相対価格','同値変換・複製','電力・商品・気象spread','信用事故後の回収率差','CDS指数対構成銘柄basis','CDS指数tranche間価格差','板・取引所価格差と在庫'],
+      'オプション・保険料':['保険put overlay','option時間価値・満期','災害・運賃保険料','変動率・相関価格差'],
+      '暗号資産・DeFi':['ステーキング・制度報酬','暗号資産の方向・機械学習','funding・期限basis','予測市場の契約価格','DeFi清算・担保・利回り権']
+    };
+    // Exact existing IDs; unreviewed future IDs sort last rather than being assigned eligibility.
+    const inputEffortBands=[
+      ['案04','案14','案15','案28','案20','案21','案22','案07','案01','案01-2','案01-3','案02-2','案16','案24','案09-2'],
+      ['案29','案02','案30','案06','案06-2','案08','案03-3','案03','案03-2','案03-5','案03-4','案05','案05-2','案13','案13-2'],
+      ['案10','案10-2','案124','案120','案121','案122','案25','案116','案117','案123','案118','案125','案58','案72'],
+      ['案09','案17','案18','案19','案12','案23','案40','案46','案33','案41','案74','案85','案89','案94','案104','案105','案107','案108','案109','案110','案114'],
+      ['案10-3','案10-4','案10-5','案07-2','案07-3','案07-4','案07-5','案31','案113','案32','案32-3','案34-3','案37-2','案42','案44','案45','案48','案49','案49-2','案50','案51','案52','案53','案54','案56','案57','案58-2','案61','案62','案63','案64','案66','案71','案71-2','案75','案76','案77','案78','案79','案80','案81','案83','案84','案86','案87','案88','案90','案91','案95','案96','案97','案99','案102','案103','案106','案115'],
+      ['案47','案37','案34-5','案34','案34-2','案35','案36','案101','案32-2','案55','案60','案82','案92','案100','案111','案112','案119','案59','案98'],
+      ['案67','案65','案26','案27','案31-2','案44-2','案38-3','案38-4','案68','案69','案70','案73','案43','案34-4','案93','案38','案38-2','案39','案39-2']
+    ];
+    const inputEffort=new Map(inputEffortBands.flatMap((ids,band)=>ids.map((id,index)=>[id,[band,index]])));
+    function categoryCardOrder(a,b){
+      const pending=x=>x.historicalGroup==='未確認'?0:1;
+      const x=inputEffort.get(itemId(a))||[99,99],y=inputEffort.get(itemId(b))||[99,99];
+      return pending(a)-pending(b)||x[0]-y[0]||x[1]-y[1]||ideaOrder(a,b);
+    }
+    function categoriesByEffort(groups,byId){
+      const position=(order,key)=>{const i=order.indexOf(key);return i<0?999:i};
+      return [...groups].sort((a,b)=>position(categoryEffortOrder,a.label)-position(categoryEffortOrder,b.label)).map(group=>({...group,children:[...(group.children||[])].sort((a,b)=>position(smallEffortOrder[group.label]||[],a.label)-position(smallEffortOrder[group.label]||[],b.label)).map(small=>({...small,items:[...small.items].sort((a,b)=>categoryCardOrder(byId.get(a),byId.get(b)))}))}));
+    }
+    function renderSections(groups){
+      cards.classList.add('category-view');cards.replaceChildren();$('more').hidden=true;
+      const byId=new Map(items.map(item=>[itemId(item),item]));
+      for(const category of (filter==='categories'?categoriesByEffort(groups,byId):groups)){
+        const section=document.createElement('details');section.className='category-section';if(category.reference)section.dataset.reference='true';
+        const heading=document.createElement('summary');
+        const name=document.createElement('span');name.className='category-name';name.textContent=category.label;heading.append(name);
+        const count=document.createElement('span');count.className='category-count';count.textContent=category.items.length+(filter==='closed'?'件':'案');heading.append(count);
+        const list=document.createElement('div');list.className='category-list';
+        if(category.children&&filter==='categories'){
+          for(const small of category.children){const section=document.createElement('details');section.className='category-section';const heading=document.createElement('summary');heading.textContent=small.label+'（'+small.items.length+'件）';const body=document.createElement('div');body.className='category-list';for(const id of small.items)body.append(makeCard(byId.get(id)));section.append(heading,body);list.append(section);}
+        }else for(const id of category.items)list.append(makeCard(byId.get(id),false,Boolean(category.reference)));
+        section.append(heading,list);cards.append(section);
+      }
+    }
+    function render(){
+      $('category-order-note').hidden=filter!=='categories';
+      $('filter-note').hidden=filter!=='closed';
+      $('next-panel').hidden=filter!=='next';
+      $('history-panel').hidden=filter!=='history';
+      cards.hidden=filter==='next'||filter==='history';$('more').hidden=cards.hidden;
+      if(cards.hidden)return;
+      if(filter==='categories'){renderSections(categories);return}
+      if(filter==='closed'){renderSections([...closedGroups,{label:'補助候補（旧仮・参考再掲）／証拠不足・判定保留／集計外',items:['案01-3'],reference:true}]);return}
+      cards.classList.remove('category-view');
+      const families=new Map();
+      for(const item of items){
+        const number=Number(item.title.match(/^案(\d+)/)[1]);
+        if(!families.has(number))families.set(number,[]);
+        families.get(number).push(item);
+      }
+      const visible=[...families].map(([number,all])=>({number,all,selected:all.filter(x=>filter==='all'||(filter==='不合格'?displayState(x)==='fail':x.historicalGroup===filter))})).filter(x=>x.selected.length);
+      cards.replaceChildren();
+      $('more').hidden=true;
+      if(!visible.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='この区分の案はありません。';cards.append(empty);return}
+      const fragment=document.createDocumentFragment();
+      const quickView=filter==='合格・運用候補'||filter==='不合格';
+      for(const group of visible.slice(0,limit)){
+        if(group.selected.length===1){fragment.append(makeCard(group.selected[0]));continue}
+        const family=document.createElement('details');family.className='family';
+        if(quickView)family.open=true;
+        const summary=document.createElement('summary');
+        const root=group.all.find(x=>new RegExp('^案0*'+group.number+'：').test(x.title));
+        const name=document.createElement('span');name.className='family-name';name.textContent=root?root.title:'案'+String(group.number).padStart(2,'0');if(root)name.prepend(classificationLabel(rowClassification(root,'card')));summary.append(name);
+        const counts={pass:0,fail:0,stopped:0,invalid:0,merged:0,outside:0,mixed:0,unchecked:0};for(const item of group.selected)counts[displayState(item)]++;
+        const badges=document.createElement('span');badges.className='verdicts';
+        for(const type of ['pass','fail','stopped','invalid','merged','outside','mixed','unchecked'])if(counts[type])badges.append(makeVerdict(type,counts[type]));
+        summary.append(badges);
+        const children=document.createElement('div');children.className='family-children';
+        for(const item of group.selected)children.append(makeCard(item,item===root));
+        family.append(summary,children);fragment.append(family);
+      }
+      cards.append(fragment);
+      $('more').hidden=visible.length<=limit;
+      if(!$('more').hidden)$('more').textContent='さらに表示';
+    }
+    document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
+      filter=button.dataset.filter;limit=15;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();
+    }));
+    $('open-failed').addEventListener('click',()=>document.querySelector('[data-filter="不合格"]').click());
+    $('open-historical').addEventListener('click',()=>document.querySelector('[data-filter="closed"]').click());
+    $('more').addEventListener('click',()=>{limit+=25;render()});$('close').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+    async function refreshSheet(){
+      const r=await fetch('/api/sheet',{cache:'no-store'});if(!r.ok)throw Error('read_failed');
+      const {data,details,categoryData,stateData,updatedDate,lastVerifiedAt,nextOrder,workHistory}=await r.json();
+      if(!nextOrder)throw Error('missing_next_order');
+      if(workHistory){progressDisplayData.history=workHistory;renderProgressPanel('history');}
+      progressDisplayData.next={intro:'',items:nextOrder.presentation?.currentItems||[]};renderProgressPanel('next');
+      progressDisplayData.previous={items:nextOrder.presentation?.previousItems||[],statuses:nextOrder.presentation?.previousStatuses||[]};renderProgressPanel('previous');
+      if(lastVerifiedAt){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(lastVerifiedAt)).map(p=>[p.type,p.value]));setText('last-verified-at',`${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute} JST`);$('last-verified-at').dateTime=lastVerifiedAt;}
+      if(updatedDate){setText('updated-date',updatedDate);$('updated-date').dateTime=updatedDate;}
+      for(const item of data.items){const detail=details[item.path];if(!detail)throw Error('missing detail');item.goal=detail.goal;item.edge=detail.edge;item.edgeSource=detail.source}
+      items=data.items.sort(ideaOrder);
+      renderProgressPanel('next');renderProgressPanel('history');renderProgressPanel('previous');
+      const ids=new Set(items.map(item=>item.title.match(/^案\d+(?:-\d+)?/)[0]));
+      const classified=categoryData.flatMap(category=>category.items);
+      if(classified.length!==ids.size||new Set(classified).size!==ids.size||classified.some(id=>!ids.has(id)))throw Error('invalid categories');
+      categories=categoryData.map(category=>({...category,items:category.items.sort((a,b)=>ideaOrder({title:a},{title:b}))}));
+      const closedIds=new Set(items.filter(item=>item.historicalGroup==='見送り・終了').map(itemId));
+      const states=stateData.groups.flatMap(group=>group.items.map(id=>[id,group.id]));
+      if(states.length!==closedIds.size||new Set(states.map(([id])=>id)).size!==closedIds.size||states.some(([id])=>!closedIds.has(id)))throw Error('invalid closed states');
+      closedStates=new Map(states);versionStates=stateData.versions;
+      closedGroups=stateData.groups.filter(group=>group.id!=='fail').map(group=>({...group,items:group.items.sort((a,b)=>ideaOrder({title:a},{title:b}))}));
+      setText('physical-total',data.physicalCards.total);
+      setText('physical-passed',data.physicalCards.states['合格・運用候補']);
+      setText('physical-unconfirmed',data.physicalCards.states['未確認']);
+      setText('physical-failed',stateData.groups.find(group=>group.id==='fail').items.length);
+      setText('physical-closed',closedGroups.reduce((total,group)=>total+group.items.length,0));
+      setText('external-adjudicated',data.externalCandidates.adjudicatedSavedIds.unmatched);
+      const otherCount=closedGroups.reduce((n,g)=>n+g.items.length,0);
+      $('filter-note').textContent='その他の終了等'+otherCount+'件：'+closedGroups.map(g=>g.label+g.items.length).join('・')+'。正式不合格は含みません。';
+      render();
+    }
+    window.addEventListener('focus',()=>refreshSheet().catch(()=>{}));
+    refreshSheet().catch(()=>{cards.innerHTML='<div class="empty">一覧を読み込めませんでした。再読み込みしてください。</div>'});
+
+    if(document.modelContext?.registerTool){
+      fetch('/api/tools').then(r=>r.json()).then(definitions=>{
+        for(const tool of definitions)document.modelContext.registerTool({...tool,async execute(args){
+          const r=await fetch('/api/tools/'+tool.name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});
+          const result=await r.json();if(!r.ok)return {isError:true,error:result.error||'tool_failed'};
+          if(tool.name.startsWith('update_')||tool.name.startsWith('apply_')){try{await refreshSheet()}catch(error){return {...result,ui_refresh_error:'保存後の画面更新に失敗。専用の読取ツール / get_changeで読戻してください。'}}}return result;
+        }});
+      }).catch(()=>{});
+    }
+  </script>
+</body>
+</html>

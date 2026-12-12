@@ -1,18 +1,41 @@
-'use strict';
-let documentData,selected='next',limit=10,query='',category='',loading=false;
-const $=id=>document.getElementById(id),labels={next:'次の作業予定',history:'作業履歴',pass:'正式合格',fail:'正式不合格',unchecked:'未確認',other:'その他',categories:'分類別',all:'全カード'};
-const fieldLabels={title:'題名',status:'状態',note:'現在の状況と記録',goal:'狙い',edge:'仮説',edgeSource:'仮説の根拠',source:'根拠',historicalGroup:'従来の分類',taxonomy:'分類',details:'詳細',label:'項目',text:'内容',path:'原文の場所',sourceIds:'共有根拠',intro:'案内',following:'続く作業',items:'項目',rank:'順番',candidate:'対象カード',versions:'版の履歴'};
-function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e;}
-function field(parent,label,value){if(value===undefined||value===null||value==='')return;const row=node('div',undefined,'field');row.append(node('span',label,'label'));if(typeof value==='object'){if(Array.isArray(value)&&value.every(x=>x&&typeof x==='object'&&'label'in x&&'text'in x)){value.forEach(x=>field(row,x.label,x.text));}else if(Array.isArray(value)){value.forEach((x,i)=>field(row,String(i+1),x));}else{Object.entries(value).forEach(([k,v])=>field(row,fieldLabels[k]||k,v));}}else if(label==='現在の状況と記録'&&typeof value==='string'&&value.indexOf('以下は')>0){const at=value.indexOf('以下は');row.append(node('span',value.slice(0,at)));row.append(detail('以前の記録',value.slice(at)));}else row.append(node('span',value));parent.append(row);}
-function detail(title,value,extra){const e=node('details');e.append(node('summary',title));const body=node('div',undefined,'body');if(typeof value==='string')field(body,'内容',value);else Object.entries(value).forEach(([k,v])=>{if(k!=='title')field(body,fieldLabels[k]||k,v);});if(extra)field(body,'保存された原文と補足',extra);e.append(body);return e;}
-function cardId(c){return c.title.match(/^案\d+(?:-\d+)?/)?.[0];}
-function state(id,s){if((s.data.formalPass.ideas||[]).includes(id))return'pass';for(const g of s.stateData.groups)if(g.items.includes(id))return g.id;return'unchecked';}
-function activate(id){selected=id;limit=id==='history'?5:10;render();}
-function render(){if(!documentData)return;const s=documentData.sheet;const content=$('content');content.replaceChildren();$('tabs').replaceChildren();Object.entries(labels).forEach(([id,label])=>{const b=node('button',label);b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===selected));b.onclick=()=>activate(id);$('tabs').append(b);});$('searchbox').hidden=['next','history'].includes(selected);$('more').hidden=true;
-if(selected==='next'){const n=s.nextOrder.content||s.nextOrder,p=s.nextOrder.presentation||{};content.append(node('p',p.currentAction||n.intro));if(p.currentAction&&n.intro)content.append(detail('計画・停止条件の全文',n.intro));(n.following||[]).forEach((x,i)=>content.append(detail(`${i+2}. ${x.title}`,x)));content.append(detail('前回計画（履歴・開始許可ではありません）',{items:n.items}));return;}
-if(selected==='history'){if(s.workHistory.intro)content.append(node('p',s.workHistory.intro));const rows=s.workHistory.items||[];rows.slice(0,limit).forEach(x=>content.append(detail(x.title,x)));$('more').hidden=rows.length<=limit;return;}
-let rows=s.data.items.filter(c=>{const id=cardId(c),st=state(id,s);return(selected==='all'||selected==='categories'||selected===st||(selected==='other'&&!['pass','fail','unchecked'].includes(st)))&&(!query||JSON.stringify(c).toLowerCase().includes(query))&&(!category||(s.categoryData.find(x=>x.id===category)?.items||[]).includes(id));});
-if(!rows.length)content.append(node('p','該当するカードはありません。'));rows.slice(0,limit).forEach(c=>content.append(detail(c.title,c,s.details[c.path])));$('more').hidden=rows.length<=limit;
-}
-async function load(){if(loading)return;loading=true;try{const encoded=new URLSearchParams(location.hash.slice(1)).get('k');if(!encoded)throw new Error('閲覧用リンクの末尾にあるコードが必要です。PCで発行した閲覧リンクから開いてください。');const bytes=Uint8Array.from(atob(encoded.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(encoded.length/4)*4,'=')),x=>x.charCodeAt(0));const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);const r=await fetch('sheet.enc.json?v='+Date.now(),{cache:'no-store',credentials:'omit'});if(!r.ok)throw new Error('データの取得に失敗しました。HTTP '+r.status);const enc=await r.json();if(enc.format!=='aes256gcm-gzip-v1')throw new Error('未対応のデータ形式です');const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(enc.iv),additionalData:new TextEncoder().encode('trading-progress-shared-v1')},key,b64(enc.ciphertext));const unzipped=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const next=JSON.parse(new TextDecoder().decode(unzipped));if(documentData?.revision===next.revision)return;const y=scrollY;documentData=next;const s=next.sheet;const c=next.connectionCheck;$('notice').textContent=c?.message||'研究は停止中です。本人の明示再開指示を待っています。';$('dates').textContent=`内容反映：${s.updatedDate} ／ 最終確認：${new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'short',timeStyle:'short'}).format(new Date(s.lastVerifiedAt))} ／ 公開版 ${next.revision}`;$('counts').replaceChildren();[['pass','合格',s.summary.pass],['fail','不合格',s.summary.fail],['unchecked','未確認',s.summary.unconfirmed],['other','その他',s.summary.other],['all','全カード',s.summary.total]].forEach(([id,label,n])=>{const b=node('button');b.append(node('span',label),node('strong',n));b.onclick=()=>activate(id);$('counts').append(b);});const cat=$('category');cat.replaceChildren(node('option','すべて'));cat.firstChild.value='';s.categoryData.forEach(x=>{const o=node('option',x.label);o.value=x.id;cat.append(o);});cat.value=category;$('metadata').replaceChildren();field($('metadata'),'更新履歴',next.updates.slice(-10).reverse());field($('metadata'),'元の公開断面',next.origin);render();scrollTo(0,y);}catch(e){$('notice').textContent='読み込めませんでした。'+e.message;}finally{loading=false;}}
-$('search').oninput=e=>{query=e.target.value.toLowerCase();limit=10;render();};$('category').onchange=e=>{category=e.target.value;limit=10;render();};$('more').onclick=()=>{limit+=10;render();};document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});window.addEventListener('focus',load);window.addEventListener('hashchange',load);load();
+/* Data transport only. Original styling, markup and display code remain unchanged in index.html. */
+(() => {
+  'use strict';
+  const originalFetch = window.fetch.bind(window);
+  const state = window.__sharedSheetState = {revision:null,loaded:false,lastError:null};
+  let inflight;
+  const decode = value => Uint8Array.from(atob(value), char => char.charCodeAt(0));
+  async function readSheet() {
+    if (inflight) return inflight;
+    inflight = (async () => {
+      const encoded = new URLSearchParams(location.hash.slice(1)).get('k');
+      if (!encoded) throw Error('閲覧リンク全体（#k=以降を含む）から開いてください。');
+      const normalized = encoded.replace(/-/g,'+').replace(/_/g,'/');
+      const keyBytes = decode(normalized.padEnd(Math.ceil(normalized.length / 4) * 4,'='));
+      const key = await crypto.subtle.importKey('raw',keyBytes,'AES-GCM',false,['decrypt']);
+      const response = await originalFetch(new URL('sheet.enc.json?v='+Date.now(),location.href),{cache:'no-store',credentials:'omit'});
+      if (!response.ok) throw Error('shared_sheet_http_'+response.status);
+      const envelope = await response.json();
+      if (envelope.format !== 'aes256gcm-gzip-v1') throw Error('shared_sheet_format');
+      const plain = await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(envelope.iv),additionalData:new TextEncoder().encode('trading-progress-shared-v1')},key,decode(envelope.ciphertext));
+      const expanded = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      const documentData = JSON.parse(new TextDecoder().decode(expanded));
+      state.revision = documentData.revision; state.loaded = true; state.lastError = null; state.sheet = documentData.sheet;
+      return documentData.sheet;
+    })();
+    try {return await inflight;} catch(error) {state.lastError=String(error.message||error);throw error;} finally {inflight=null;}
+  }
+  window.fetch = async (input,init) => {
+    const url = new URL(typeof input==='string'||input instanceof URL?input:input.url,location.href);
+    if (url.origin===location.origin && url.pathname==='/api/sheet') {
+      return new Response(JSON.stringify(await readSheet()),{status:200,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+    }
+    if (url.origin===location.origin && url.pathname==='/api/tools') {
+      return new Response('[]',{status:200,headers:{'Content-Type':'application/json'}});
+    }
+    if (url.origin===location.origin && url.pathname.startsWith('/api/tools/')) {
+      return new Response(JSON.stringify({error:'use_authenticated_shared_cli'}),{status:403,headers:{'Content-Type':'application/json'}});
+    }
+    return originalFetch(input,init);
+  };
+})();
